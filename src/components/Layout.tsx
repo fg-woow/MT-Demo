@@ -65,7 +65,7 @@ export const Layout: React.FC<LayoutProps> = ({
   if (hideChrome) {
     return (
       <div className="h-[100dvh] overflow-hidden bg-[#E9EFF4] flex flex-col items-center justify-center sm:py-4 sm:px-4">
-        <div className="w-full max-w-[420px] h-full sm:max-h-[844px] flex flex-col bg-white sm:rounded-[40px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B] overflow-y-auto overflow-x-hidden no-scrollbar relative">
+        <div className="w-full max-w-[420px] h-full sm:max-h-[844px] flex flex-col bg-white sm:rounded-[40px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B] overflow-hidden relative">
           {children}
         </div>
       </div>
