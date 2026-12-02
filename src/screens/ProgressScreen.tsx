@@ -22,9 +22,9 @@ export const ProgressScreen: React.FC = () => {
 
   return (
     <Layout title="İlerlemem">
-      <div className="space-y-5 animate-fade-in">
+      <div className="@container space-y-5 animate-fade-in">
         {/* Top Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-3">
           <div className="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs">
             <p className="text-xs font-semibold text-[#667085]">Toplam Puanım</p>
             <p className="text-2xl font-extrabold text-[#008C50] mt-1">{user.totalPoints}</p>
@@ -53,11 +53,11 @@ export const ProgressScreen: React.FC = () => {
         </div>
 
         {/* Tier Roadmap */}
-        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
+        <div className="bg-white rounded-3xl p-4 @xl:p-6 border border-slate-200/70 shadow-xs">
+          <div className="flex items-start justify-between gap-2 mb-4">
+            <div className="min-w-0">
               <h2 className="text-base font-extrabold text-[#112342]">Yolculuk Aşamaları</h2>
-              <p className="text-xs text-[#667085]">
+              <p className="text-xs text-[#667085] mt-0.5 leading-snug">
                 Mevcut seviyen: <strong>{getTierLabel(user.currentTier)}</strong>
                 {milestone.nextTier &&
                   ` • ${milestone.nextTier.displayName} hedefine ${milestone.remainingPoints} puan kaldı`}
@@ -66,13 +66,13 @@ export const ProgressScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('tiers')}
-              className="text-xs font-bold text-[#008C50] hover:underline"
+              className="text-xs font-bold text-[#008C50] hover:underline shrink-0"
             >
               Detaylar
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2 @xl:gap-3">
             {TIERS.map((tier) => {
               const unlocked = isTierUnlocked(user.currentTier, tier.id);
               return (
@@ -80,17 +80,23 @@ export const ProgressScreen: React.FC = () => {
                   key={tier.id}
                   type="button"
                   onClick={() => navigate('tier_detail', { tierId: tier.id })}
-                  className={`p-4 rounded-2xl border text-left flex items-center gap-3 transition ${
+                  className={`p-2.5 @xl:p-4 rounded-2xl border flex flex-col items-center text-center @xl:flex-row @xl:items-center @xl:text-left gap-2 @xl:gap-3 transition min-w-0 ${
                     unlocked
                       ? 'border-[#008C50]/40 bg-[#F8FDFB]'
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
                   <TierMedal tier={tier.id} size="md" locked={!unlocked} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold text-[#112342]">{tier.displayName}</p>
-                    <p className="text-xs text-[#667085]">{tier.targetPoints} Puan</p>
-                    <p className="text-[11px] font-bold mt-0.5" style={{ color: unlocked ? '#008C50' : '#667085' }}>
+                  <div className="min-w-0 w-full @xl:flex-1">
+                    <p className="text-xs @xl:text-sm font-extrabold text-[#112342] truncate">
+                      <span className="@xl:hidden">{tier.shortName}</span>
+                      <span className="hidden @xl:inline">{tier.displayName}</span>
+                    </p>
+                    <p className="text-[11px] @xl:text-xs text-[#667085]">{tier.targetPoints} Puan</p>
+                    <p
+                      className="text-[10px] @xl:text-[11px] font-bold mt-0.5 leading-tight"
+                      style={{ color: unlocked ? '#008C50' : '#667085' }}
+                    >
                       {unlocked ? 'Açıldı' : `${Math.max(0, tier.targetPoints - user.totalPoints)} puan kaldı`}
                     </p>
                   </div>
