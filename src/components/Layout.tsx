@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Home,
   Compass,
@@ -46,6 +46,11 @@ export const Layout: React.FC<LayoutProps> = ({
 }) => {
   const { nav, navigate, goBack, showToast } = useApp();
   const [wideMode, setWideMode] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [nav.screen, nav.taskId, nav.campaignId, nav.tierId]);
 
   const isNavActive = (screen: ScreenName) => {
     if (nav.screen === screen) return true;
@@ -59,8 +64,8 @@ export const Layout: React.FC<LayoutProps> = ({
 
   if (hideChrome) {
     return (
-      <div className="min-h-screen bg-[#E9EFF4] flex flex-col items-center justify-center sm:py-6 sm:px-4">
-        <div className="w-full max-w-[430px] min-h-screen sm:min-h-[820px] flex flex-col bg-white sm:rounded-[38px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B] overflow-hidden relative">
+      <div className="h-[100dvh] overflow-hidden bg-[#E9EFF4] flex flex-col items-center justify-center sm:py-4 sm:px-4">
+        <div className="w-full max-w-[420px] h-full sm:max-h-[844px] flex flex-col bg-white sm:rounded-[40px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B] overflow-y-auto overflow-x-hidden no-scrollbar relative">
           {children}
         </div>
       </div>
@@ -68,9 +73,9 @@ export const Layout: React.FC<LayoutProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#E9EFF4] flex flex-col items-center sm:py-5 sm:px-4">
+    <div className="h-[100dvh] overflow-hidden bg-[#E9EFF4] flex flex-col items-center justify-center sm:py-4 sm:px-4">
       {/* Subtle Desktop Viewport Switcher (Mobile Frame vs Wide Web) */}
-      <div className="hidden lg:flex items-center justify-between w-full max-w-[1140px] mb-3 px-1">
+      <div className="hidden lg:flex shrink-0 items-center justify-between w-full max-w-[1140px] mb-3 px-1">
         <div className="flex items-center gap-2 text-xs text-[#475569]">
           <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white text-[#005A38] font-bold shadow-2xs border border-slate-200/80">
             Garanti BBVA Yolculuğum • Konsept Demo
@@ -100,18 +105,18 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       </div>
 
-      {/* Main App Shell (Defaults to sleek iPhone-proportioned canvas on desktop, full width on mobile) */}
+      {/* Main App Shell (Fixed phone-proportioned frame on desktop, full viewport height on mobile) */}
       <div
-        className={`w-full flex-1 flex flex-col bg-[#F7F9FB] text-[#112342] relative overflow-x-hidden transition-all duration-300 ${
+        className={`w-full flex-1 min-h-0 flex flex-col bg-[#F7F9FB] text-[#112342] relative overflow-hidden transition-all duration-300 ${
           wideMode
             ? 'max-w-[1140px] sm:rounded-[28px] sm:shadow-xl sm:border sm:border-slate-200/90'
-            : 'max-w-[430px] sm:rounded-[38px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B]'
+            : 'max-w-[420px] sm:max-h-[844px] sm:rounded-[40px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B]'
         }`}
       >
         {/* Top Header */}
         {!hideTopBar && (
           <header
-            className={`sticky top-0 z-20 transition-colors ${
+            className={`shrink-0 z-20 transition-colors ${
               darkHeader
                 ? 'bg-[#004D2E] text-white'
                 : 'bg-white/95 backdrop-blur-md text-[#112342]'
@@ -176,12 +181,17 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
 
         {/* Scrollable Content */}
-        <main className="flex-1 px-4 pt-2 pb-24">{children}</main>
+        <main
+          ref={mainRef}
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar px-4 pt-2 pb-6"
+        >
+          {children}
+        </main>
 
-        {/* Bottom Navigation Bar matching Mockup 5 */}
+        {/* Bottom Navigation Bar (Always pinned at the bottom) */}
         <nav
           aria-label="Alt navigasyon"
-          className="sticky bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 safe-bottom"
+          className="shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 safe-bottom"
         >
           <div className="grid grid-cols-5 px-1.5 pt-1.5 pb-1">
             {BOTTOM_NAV_ITEMS.map((item) => {
