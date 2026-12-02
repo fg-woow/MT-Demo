@@ -1,8 +1,6 @@
 import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { GlobalModals } from './components/Modals';
-import { LoginScreen } from './screens/LoginScreen';
-import { PinScreen } from './screens/PinScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { OnboardingWelcomeScreen } from './screens/OnboardingWelcomeScreen';
 import { OnboardingInterestsScreen } from './screens/OnboardingInterestsScreen';
@@ -22,10 +20,6 @@ const ScreenRouter: React.FC = () => {
 
   const renderScreen = () => {
     switch (nav.screen) {
-      case 'login':
-        return <LoginScreen />;
-      case 'pin':
-        return <PinScreen />;
       case 'home':
         return <HomeScreen />;
       case 'onboarding_welcome':

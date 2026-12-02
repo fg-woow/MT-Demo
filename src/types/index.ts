@@ -170,8 +170,6 @@ export interface Reward {
 }
 
 export type ScreenName =
-  | 'login'
-  | 'pin'
   | 'home'
   | 'onboarding_welcome'
   | 'onboarding_interests'

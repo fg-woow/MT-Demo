@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Check, LogOut, RotateCcw, Info } from 'lucide-react';
+import { Bell, Check, RotateCcw, Info } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Layout } from '../components/Layout';
 import { DynamicIcon } from '../components/BrandLogo';
@@ -13,7 +13,6 @@ export const PreferencesScreen: React.FC = () => {
     updateFocus,
     updateNotifications,
     resetDemo,
-    logoutDemo,
     showToast,
   } = useApp();
   const { user } = state;
@@ -203,17 +202,9 @@ export const PreferencesScreen: React.FC = () => {
               className="min-h-[46px] px-4 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold inline-flex items-center justify-center gap-2 transition"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Sıfırdan Başlat (0 Puan & Giriş)</span>
+              <span>Sıfırdan Başlat (0 Puan)</span>
             </button>
           </div>
-          <button
-            type="button"
-            onClick={logoutDemo}
-            className="w-full min-h-[44px] rounded-xl text-xs font-semibold text-[#667085] hover:bg-slate-100 inline-flex items-center justify-center gap-1.5 transition"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Demo Giriş Ekranına Dön</span>
-          </button>
         </section>
       </div>
     </Layout>

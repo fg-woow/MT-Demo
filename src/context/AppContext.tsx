@@ -79,7 +79,7 @@ function createStarterState(mode: 'default_320' | 'fresh_zero'): PersistedState 
 
   if (mode === 'fresh_zero') {
     return {
-      isAuthenticated: false,
+      isAuthenticated: true,
       user: {
         id: userId,
         displayName: 'Deniz',
@@ -154,7 +154,7 @@ function createStarterState(mode: 'default_320' | 'fresh_zero'): PersistedState 
   };
 
   return {
-    isAuthenticated: false,
+    isAuthenticated: true,
     user: {
       id: userId,
       displayName: 'Deniz',
@@ -209,8 +209,6 @@ interface AppContextValue {
   navHistory: NavigationState[];
   navigate: (screen: ScreenName, params?: Partial<NavigationState>) => void;
   goBack: () => void;
-  loginDemo: () => void;
-  logoutDemo: () => void;
   updateInterests: (interests: InterestId[]) => void;
   updateFocus: (focus: FocusId) => void;
   completeOnboarding: () => void;
@@ -244,9 +242,9 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(() => loadState());
-  const [nav, setNav] = useState<NavigationState>(() => ({
-    screen: loadState().isAuthenticated ? 'home' : 'login',
-  }));
+  const [nav, setNav] = useState<NavigationState>({
+    screen: 'home',
+  });
   const [navHistory, setNavHistory] = useState<NavigationState[]>([]);
   const [taskFeedback, setTaskFeedback] = useState<TaskCompletionFeedback | null>(null);
   const [levelUpFeedback, setLevelUpFeedback] = useState<LevelUpFeedback | null>(null);
@@ -278,7 +276,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const goBack = useCallback(() => {
     setNavHistory((prev) => {
       if (prev.length === 0) {
-        setNav({ screen: state.isAuthenticated ? 'journey' : 'login' });
+        setNav({ screen: 'home' });
         return [];
       }
       const last = prev[prev.length - 1];
@@ -286,18 +284,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return prev.slice(0, -1);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [state.isAuthenticated]);
-
-  const loginDemo = useCallback(() => {
-    setState((prev) => ({ ...prev, isAuthenticated: true }));
-    setNavHistory([]);
-    setNav({ screen: 'home' });
-  }, []);
-
-  const logoutDemo = useCallback(() => {
-    setState((prev) => ({ ...prev, isAuthenticated: false }));
-    setNavHistory([]);
-    setNav({ screen: 'login' });
   }, []);
 
   const updateInterests = useCallback((interests: InterestId[]) => {
@@ -660,7 +646,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       } else {
         setState(fresh);
         setNavHistory([]);
-        setNav({ screen: 'login' });
+        setNav({ screen: 'home' });
         showToast('Demo tamamen sıfırlandı.');
       }
       setTaskFeedback(null);
@@ -677,8 +663,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         navHistory,
         navigate,
         goBack,
-        loginDemo,
-        logoutDemo,
         updateInterests,
         updateFocus,
         completeOnboarding,
