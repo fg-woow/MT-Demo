@@ -72,32 +72,48 @@ export const ProgressScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 @xl:gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             {TIERS.map((tier) => {
               const unlocked = isTierUnlocked(user.currentTier, tier.id);
+              const pct = Math.min(100, Math.round((user.totalPoints / tier.targetPoints) * 100));
+              const cardBg =
+                tier.id === 'altin'
+                  ? 'from-[#FFFDF5] via-[#FFF8E2] to-[#FEF1C7] border-[#F5DFA2]/80'
+                  : tier.id === 'platinum'
+                  ? 'from-[#FFFFFF] via-[#F4F7FA] to-[#E8EEF4] border-slate-200/90'
+                  : 'from-[#F7FCFF] via-[#EBF7FE] to-[#DCF0FC] border-[#BAE6FD]/80';
+
               return (
                 <button
                   key={tier.id}
                   type="button"
                   onClick={() => navigate('tier_detail', { tierId: tier.id })}
-                  className={`p-2.5 @xl:p-4 rounded-2xl border flex flex-col items-center text-center @xl:flex-row @xl:items-center @xl:text-left gap-2 @xl:gap-3 transition min-w-0 ${
-                    unlocked
-                      ? 'border-[#008C50]/40 bg-[#F8FDFB]'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
+                  className={`p-3 rounded-2xl border bg-gradient-to-b ${cardBg} shadow-2xs hover:shadow-sm flex flex-col items-center text-center gap-1.5 transition min-w-0 active:scale-[0.98]`}
                 >
-                  <TierMedal tier={tier.id} size="md" locked={!unlocked} />
-                  <div className="min-w-0 w-full @xl:flex-1">
-                    <p className="text-xs @xl:text-sm font-extrabold text-[#112342] truncate">
-                      <span className="@xl:hidden">{tier.shortName}</span>
-                      <span className="hidden @xl:inline">{tier.displayName}</span>
+                  <TierMedal tier={tier.id} size="md" />
+                  <div className="min-w-0 w-full">
+                    <p className="text-xs font-extrabold text-[#112342] truncate">
+                      {tier.shortName}
                     </p>
-                    <p className="text-[11px] @xl:text-xs text-[#667085]">{tier.targetPoints} Puan</p>
+                    <p className="text-[11px] font-semibold text-[#475467]">
+                      {tier.targetPoints.toLocaleString('tr-TR')} Puan
+                    </p>
+                    <div className="mt-1.5 h-1.5 w-full bg-white/80 rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.max(10, pct)}%`,
+                          backgroundColor: unlocked ? '#0E7A2F' : tier.color,
+                        }}
+                      />
+                    </div>
                     <p
-                      className="text-[10px] @xl:text-[11px] font-bold mt-0.5 leading-tight"
-                      style={{ color: unlocked ? '#008C50' : '#667085' }}
+                      className="text-[10px] font-bold mt-1 leading-tight"
+                      style={{ color: unlocked ? '#0E7A2F' : '#475467' }}
                     >
-                      {unlocked ? 'Açıldı' : `${Math.max(0, tier.targetPoints - user.totalPoints)} puan kaldı`}
+                      {unlocked
+                        ? 'Açıldı'
+                        : `${Math.max(0, tier.targetPoints - user.totalPoints)} puan kaldı`}
                     </p>
                   </div>
                 </button>
