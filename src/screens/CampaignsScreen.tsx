@@ -1,25 +1,29 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, CheckCircle2, ChevronRight, Info, Lock, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Layout } from '../components/Layout';
-import { CAMPAIGNS, CAMPAIGN_CATEGORY_LABELS } from '../data/campaigns';
-import { getTierLabel, isTierUnlocked } from '../data/tiers';
+import { DynamicIcon } from '../components/BrandLogo';
+import {
+  BottomGreenHills,
+  MockupTitleRow,
+  YolculugumBrandBar,
+} from '../components/MockupArt';
+import { CAMPAIGNS } from '../data/campaigns';
+import { isTierUnlocked } from '../data/tiers';
+
+type CampaignTab = 'special' | 'joined' | 'postponed';
 
 export const CampaignsScreen: React.FC = () => {
-  const { state, navigate } = useApp();
+  const { state, navigate, goBack } = useApp();
   const { user, userCampaigns } = state;
 
-  const [tab, setTab] = useState<'special' | 'all'>('special');
-  const [category, setCategory] = useState<string>('all');
+  const [tab, setTab] = useState<CampaignTab>('special');
 
   const filtered = useMemo(() => {
     return CAMPAIGNS.filter((camp) => {
-      if (category !== 'all' && camp.category !== category) return false;
-      if (tab === 'special') {
-        const interestMatch = camp.relatedInterests.some((i) => user.interests.includes(i));
-        const unlocked = isTierUnlocked(user.currentTier, camp.minTier);
-        return interestMatch || unlocked;
-      }
+      const uc = userCampaigns[camp.id];
+      if (tab === 'joined') return uc?.status === 'active';
+      if (tab === 'postponed') return uc?.status === 'postponed';
       return true;
     }).sort((a, b) => {
       const aUnlocked = isTierUnlocked(user.currentTier, a.minTier) ? 1 : 0;
@@ -29,141 +33,148 @@ export const CampaignsScreen: React.FC = () => {
       const bInterest = b.relatedInterests.some((i) => user.interests.includes(i)) ? 1 : 0;
       return bInterest - aInterest;
     });
-  }, [tab, category, user.interests, user.currentTier]);
+  }, [tab, user.interests, user.currentTier, userCampaigns]);
 
   return (
-    <Layout title="Kampanyalar">
+    <Layout hideTopBar whiteBg>
       <div className="space-y-4 animate-fade-in">
-        {/* Concept Example Disclaimer */}
-        <div className="p-3.5 rounded-2xl bg-[#FEF7E6] border border-[#F3D48B] text-xs text-[#7A5311] flex items-start gap-2.5">
-          <Info className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>
-            <strong>Konsept Örnek Kataloğu:</strong> Aşağıdaki marka ortaklıkları, oranlar ve ödüller
-            yalnızca demo amaçlıdır; gerçek ve onaylı Garanti BBVA kampanyası değildir.
-          </span>
-        </div>
+        {/* Garanti BBVA | Yolculuğum */}
+        <YolculugumBrandBar variant="inline" />
 
-        {/* Sana Özel / Tümü Tabs */}
-        <div className="bg-white rounded-2xl p-1.5 border border-slate-200/70 grid grid-cols-2 gap-1">
-          <button
-            type="button"
-            onClick={() => setTab('special')}
-            className={`min-h-[42px] rounded-xl text-sm font-bold transition ${
-              tab === 'special'
-                ? 'bg-[#008C50] text-white shadow-xs'
-                : 'text-[#667085] hover:bg-slate-50'
-            }`}
-          >
-            Sana Özel
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('all')}
-            className={`min-h-[42px] rounded-xl text-sm font-bold transition ${
-              tab === 'all'
-                ? 'bg-[#008C50] text-white shadow-xs'
-                : 'text-[#667085] hover:bg-slate-50'
-            }`}
-          >
-            Tümü ({CAMPAIGNS.length})
-          </button>
-        </div>
+        {/* ← Kampanyalarım */}
+        <MockupTitleRow title="Kampanyalarım" onBack={goBack} align="center" />
 
-        {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          {Object.entries(CAMPAIGN_CATEGORY_LABELS).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setCategory(key)}
-              className={`min-h-[38px] px-3.5 rounded-full text-xs font-bold shrink-0 border transition ${
-                category === key
-                  ? 'bg-[#112342] text-white border-[#112342]'
-                  : 'bg-white text-[#667085] border-slate-200 hover:border-slate-300'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {/* Campaign Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((camp) => {
-            const uc = userCampaigns[camp.id];
-            const unlocked = isTierUnlocked(user.currentTier, camp.minTier);
-            const isActive = uc?.status === 'active';
-            const isPostponed = uc?.status === 'postponed';
-
+        {/* 3-Tab Bar (Sana Özel | Katıldıklarım | Ertelediklerim) matching Mockup 4 */}
+        <div className="grid grid-cols-3 gap-1 border-b border-slate-100 pb-1">
+          {[
+            { id: 'special' as const, label: 'Sana Özel' },
+            { id: 'joined' as const, label: 'Katıldıklarım' },
+            { id: 'postponed' as const, label: 'Ertelediklerim' },
+          ].map((t) => {
+            const active = tab === t.id;
             return (
               <button
-                key={camp.id}
+                key={t.id}
                 type="button"
-                onClick={() => navigate('campaign_detail', { campaignId: camp.id })}
-                className="bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-xs hover:border-[#008C50]/40 hover:shadow-md transition text-left flex flex-col"
+                onClick={() => setTab(t.id)}
+                className={`pb-2.5 pt-1.5 text-[13.5px] font-extrabold transition relative text-center ${
+                  active ? 'text-[#0E7A2F]' : 'text-[#1F2937] hover:text-[#0E7A2F]'
+                }`}
               >
-                {camp.image && (
-                  <div className="relative h-32 w-full">
-                    <img src={camp.image} alt={camp.title} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#112342]/75 via-[#112342]/20 to-transparent" />
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#005A38] text-[11px] font-extrabold shadow-xs">
-                        {camp.valueLabel}
-                      </span>
-                      {camp.minTier !== 'baslangic' && (
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
-                            unlocked
-                              ? 'bg-[#008C50] text-white'
-                              : 'bg-[#112342]/85 text-white'
-                          }`}
-                        >
-                          {!unlocked && <Lock className="w-3 h-3" />}
-                          {getTierLabel(camp.minTier)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="absolute bottom-2.5 left-3 right-3 text-white">
-                      <p className="text-[11px] font-medium text-white/85">{camp.brandExample}</p>
-                      <h3 className="text-base font-extrabold leading-tight">{camp.title}</h3>
-                    </div>
-                  </div>
+                {t.label}
+                {active && (
+                  <span className="absolute bottom-0 left-1 right-1 h-[3.5px] rounded-full bg-[#16B828]" />
                 )}
-
-                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-                  <div>
-                    <p className="text-xs text-[#667085] leading-relaxed">{camp.shortBenefit}</p>
-                    {camp.specialAdvantage && (
-                      <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E6F4ED] text-[#005A38] text-[11px] font-bold">
-                        <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                        <span>{camp.specialAdvantage}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-[#667085] font-medium">
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>Son tarih: {(uc?.selectedDate ?? camp.validUntil).split('-').reverse().join('.')}</span>
-                    </div>
-
-                    {isActive ? (
-                      <span className="inline-flex items-center gap-1 font-bold text-[#008C50]">
-                        <CheckCircle2 className="w-4 h-4" /> Aktif
-                      </span>
-                    ) : isPostponed ? (
-                      <span className="font-bold text-[#D18B24]">Ertelendi</span>
-                    ) : (
-                      <span className="inline-flex items-center gap-0.5 font-bold text-[#008C50]">
-                        İncele <ChevronRight className="w-4 h-4" />
-                      </span>
-                    )}
-                  </div>
-                </div>
               </button>
             );
           })}
         </div>
+
+        {/* Horizontal Split Campaign Cards with Curved Photo Mask (matching Mockup 4) */}
+        {filtered.length > 0 ? (
+          <div className="space-y-3.5">
+            {filtered.map((camp) => {
+              const uc = userCampaigns[camp.id];
+              const isActive = uc?.status === 'active';
+              const isPostponed = uc?.status === 'postponed';
+
+              return (
+                <button
+                  key={camp.id}
+                  type="button"
+                  onClick={() => navigate('campaign_detail', { campaignId: camp.id })}
+                  className="w-full bg-white rounded-[22px] overflow-hidden border border-slate-100 shadow-[0_6px_22px_rgba(17,35,66,0.07)] hover:border-[#16A34A]/35 transition text-left flex min-h-[144px] active:scale-[0.99]"
+                >
+                  {/* Left Text & Icon Column */}
+                  <div className="flex-1 min-w-0 p-4 pr-2 flex flex-col justify-between">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-10 h-10 rounded-full bg-[#E8F9EC] text-[#15803D] flex items-center justify-center shrink-0 mt-0.5">
+                        <DynamicIcon name={camp.iconName} className="w-5 h-5" strokeWidth={2} />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-[15.5px] font-extrabold text-[#0B1F17] leading-snug line-clamp-2">
+                          {camp.title}
+                        </h3>
+                        <p className="text-[12.5px] text-[#475467] mt-1 leading-snug line-clamp-2">
+                          {camp.shortBenefit}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold text-[#0E7A2F]">
+                      <span>Kampanyayı incele</span>
+                      <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                    </div>
+                  </div>
+
+                  {/* Right Full-Bleed Photo with Curved White Blend Edge */}
+                  <div className="w-[41%] shrink-0 relative overflow-hidden bg-[#EBF9EE]">
+                    {camp.image && (
+                      <img
+                        src={camp.image}
+                        alt={camp.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                    {/* Curved white overlay along left edge matching Mockup 4 */}
+                    <svg
+                      viewBox="0 0 36 160"
+                      preserveAspectRatio="none"
+                      className="absolute inset-y-0 left-0 h-full w-6 pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M0,0 L34,0 C12,48 12,112 22,160 L0,160 Z"
+                        fill="#FFFFFF"
+                      />
+                      <path
+                        d="M34,0 C12,48 12,112 22,160"
+                        fill="none"
+                        stroke="#E2F5E6"
+                        strokeWidth="6"
+                        strokeOpacity="0.7"
+                      />
+                    </svg>
+
+                    {/* Status Pill if Active or Postponed */}
+                    {isActive && (
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#0E7A2F] text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-xs">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Katıldın
+                      </span>
+                    )}
+                    {isPostponed && !isActive && (
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#D97706] text-white text-[10px] font-bold inline-flex items-center gap-1 shadow-xs">
+                        <Clock className="w-3 h-3" />
+                        Ertelendi
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="bg-white rounded-[22px] p-7 text-center border border-slate-100 shadow-xs">
+            <p className="text-sm font-extrabold text-[#0B1F17]">
+              {tab === 'joined'
+                ? 'Henüz katıldığın kampanya yok'
+                : 'Henüz ertelediğin kampanya yok'}
+            </p>
+            <p className="text-xs text-[#667085] mt-1">
+              &quot;Sana Özel&quot; sekmesinden kampanyaları inceleyip katılabilir veya erteleyebilirsin.
+            </p>
+            <button
+              type="button"
+              onClick={() => setTab('special')}
+              className="mt-3 min-h-[40px] px-5 rounded-full bg-[#0E7A2F] text-white text-xs font-bold"
+            >
+              Sana Özel Kampanyalar
+            </button>
+          </div>
+        )}
+
+        <BottomGreenHills />
       </div>
     </Layout>
   );

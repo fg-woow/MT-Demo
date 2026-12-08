@@ -228,6 +228,7 @@ interface AppContextValue {
   startCampaign: (campaignId: string) => { ok: boolean; reason?: string };
   postponeCampaign: (campaignId: string, days: number) => { ok: boolean; reason?: string };
   useReward: (rewardId: string) => void;
+  claimTierReward: (reward: { title: string; subtitle: string; estimatedValueTL: number; category: string }) => void;
   resetDemo: (mode: 'default_320' | 'fresh_zero') => void;
   taskFeedback: TaskCompletionFeedback | null;
   dismissTaskFeedback: () => void;
@@ -607,6 +608,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast]
   );
 
+  const claimTierReward = useCallback(
+    (reward: { title: string; subtitle: string; estimatedValueTL: number; category: string }) => {
+      const today = new Date().toISOString().split('T')[0];
+      const newReward: Reward = {
+        id: `rew-tier-${Date.now()}`,
+        userId: state.user.id,
+        title: `${reward.title} (Demo)`,
+        subtitle: reward.subtitle,
+        source: 'Seviye Ödül Seçimi',
+        estimatedValueTL: reward.estimatedValueTL,
+        status: 'available',
+        earnedAt: today,
+        demoCode: `YOLCU-${Math.floor(1000 + Math.random() * 9000)}`,
+        category: reward.category,
+      };
+      setState((prev) => ({
+        ...prev,
+        rewards: [newReward, ...prev.rewards],
+      }));
+      showToast(`"${reward.title}" ödülün seçildi ve Ödüllerim listene eklendi!`);
+    },
+    [state.user.id, showToast]
+  );
+
   const openSurpriseBox = useCallback(() => {
     const surpriseTitle = 'Sürpriz Kahve & Atıştırmalık Kuponu (Demo)';
     const today = new Date().toISOString().split('T')[0];
@@ -674,6 +699,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         startCampaign,
         postponeCampaign,
         useReward,
+        claimTierReward,
         resetDemo,
         taskFeedback,
         dismissTaskFeedback: () => setTaskFeedback(null),

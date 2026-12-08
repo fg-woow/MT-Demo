@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Copy,
   Check,
-  Info,
+  FileText,
   Receipt,
   SkipForward,
-  Sparkles,
+  Target,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { Layout } from '../components/Layout';
 import { DynamicIcon } from '../components/BrandLogo';
+import { MockupTitleRow, YolculugumBrandBar } from '../components/MockupArt';
 import { TASKS } from '../data/tasks';
 import {
   BILL_PAYMENT_TIERS,
@@ -24,14 +23,12 @@ import {
 import type { ShoppingSectorId } from '../types';
 
 export const TaskDetailScreen: React.FC = () => {
-  const { state, nav, navigate, completeTask, payDemoBill, skipTask, showToast } = useApp();
+  const { state, nav, navigate, goBack, completeTask, payDemoBill, skipTask, showToast } = useApp();
   const task = TASKS.find((t) => t.id === nav.taskId) ?? TASKS[0];
   const userTask = state.userTasks[task.id];
   const isCompleted = userTask?.status === 'completed';
 
-  const [termsOpen, setTermsOpen] = useState(true);
-
-  // Shopping sector & budget state (Screen 10)
+  // Shopping sector & budget state
   const [selectedSector, setSelectedSector] = useState<ShoppingSectorId | undefined>(
     userTask?.meta?.selectedSector
   );
@@ -39,7 +36,7 @@ export const TaskDetailScreen: React.FC = () => {
     userTask?.meta?.selectedBudgetTarget ?? 1000
   );
 
-  // Bill payment simulator state (Screen 11)
+  // Bill payment simulator state
   const [billProvider, setBillProvider] = useState('Elektrik (Demo)');
   const [billAmountInput, setBillAmountInput] = useState<string>('750');
   const monthlyBillPoints = userTask?.meta?.monthlyBillPoints ?? 0;
@@ -82,31 +79,51 @@ export const TaskDetailScreen: React.FC = () => {
     payDemoBill(parsedBillAmount, billProvider);
   };
 
+  // Compute progress display matching Mockup 5 ("Görev ilerlemen")
+  const isBill = task.interactionType === 'bill_payment';
+  const progressCurrentLabel = isBill
+    ? `${monthlyBillPoints} Puan`
+    : isCompleted
+    ? `${task.targetSteps} / ${task.targetSteps} Adım`
+    : `0 / ${task.targetSteps} Adım`;
+  const progressTargetLabel = isBill
+    ? `${MONTHLY_BILL_POINTS_CAP} Puan`
+    : `${task.targetSteps} Adım`;
+  const progressPercent = isCompleted
+    ? 100
+    : isBill
+    ? Math.min(100, Math.round((monthlyBillPoints / MONTHLY_BILL_POINTS_CAP) * 100))
+    : 12;
+  const remainingHint = isCompleted
+    ? `Bu görevi tamamladın ve +${userTask?.awardedPoints ?? task.maxPoints} puan kazandın.`
+    : isBill
+    ? `Aylık üst sınıra ulaşmana ${remainingBillCap} puan kaldı.`
+    : `Görevi tamamladığında ${task.rewardLabel} kazanacaksın.`;
+
   const renderInteractiveSection = () => {
     if (task.interactionType === 'bill_payment') {
       return (
         <div className="space-y-4">
-          {/* Bill Tiers Table — ONLY shown here per spec */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs">
-            <h3 className="text-sm font-extrabold text-[#112342] mb-1">
+          <div className="bg-[#F8FAF9] rounded-2xl p-4 border border-slate-100">
+            <h3 className="text-sm font-extrabold text-[#0B1F17] mb-1">
               Fatura Tutarına Göre Puan Tablosu
             </h3>
-            <p className="text-xs text-[#667085] mb-3">
-              Aylık fatura puanı üst sınırı <strong>{MONTHLY_BILL_POINTS_CAP} puan</strong> (demo varsayımı).
+            <p className="text-xs text-[#475467] mb-3">
+              Aylık fatura puanı üst sınırı <strong>{MONTHLY_BILL_POINTS_CAP} puan</strong> (demo).
             </p>
-            <div className="overflow-hidden rounded-xl border border-slate-200">
-              <table className="w-full text-sm">
-                <thead className="bg-[#F4F5F9] text-[#667085] text-xs">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-xs">
+                <thead className="bg-[#F4F6F8] text-[#475467]">
                   <tr>
-                    <th className="py-2.5 px-3.5 text-left font-semibold">Tek Fatura Tutarı</th>
-                    <th className="py-2.5 px-3.5 text-right font-semibold">Kazanılacak Puan</th>
+                    <th className="py-2 px-3 text-left font-semibold">Tek Fatura Tutarı</th>
+                    <th className="py-2 px-3 text-right font-semibold">Kazanılacak Puan</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {BILL_PAYMENT_TIERS.map((row) => (
-                    <tr key={row.label} className="bg-white">
-                      <td className="py-2.5 px-3.5 font-medium text-[#112342]">{row.label}</td>
-                      <td className="py-2.5 px-3.5 text-right font-extrabold text-[#008C50]">
+                    <tr key={row.label}>
+                      <td className="py-2 px-3 font-medium text-[#112342]">{row.label}</td>
+                      <td className="py-2 px-3 text-right font-extrabold text-[#0E7A2F]">
                         +{row.points} Puan
                       </td>
                     </tr>
@@ -114,41 +131,24 @@ export const TaskDetailScreen: React.FC = () => {
                 </tbody>
               </table>
             </div>
-
-            {/* Monthly Progress */}
-            <div className="mt-4 p-3.5 rounded-xl bg-[#E6F4ED]/70">
-              <div className="flex items-center justify-between text-xs font-bold text-[#005A38] mb-1.5">
-                <span>Bu Ay Kazanılan Fatura Puanı</span>
-                <span>
-                  {monthlyBillPoints} / {MONTHLY_BILL_POINTS_CAP} Puan
-                </span>
-              </div>
-              <div className="h-2.5 bg-white rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-[#008C50] rounded-full transition-all duration-500"
-                  style={{ width: `${Math.min(100, (monthlyBillPoints / MONTHLY_BILL_POINTS_CAP) * 100)}%` }}
-                />
-              </div>
-            </div>
           </div>
 
-          {/* Interactive Bill Payment Simulator */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3.5">
             <div className="flex items-center gap-2">
-              <Receipt className="w-5 h-5 text-[#008C50]" />
-              <h3 className="text-sm font-extrabold text-[#112342]">Demo Fatura Ödeme Simülatörü</h3>
+              <Receipt className="w-4.5 h-4.5 text-[#0E7A2F]" />
+              <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Fatura Ödeme Simülatörü</h3>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {['Elektrik (Demo)', 'Su (Demo)', 'İnternet (Demo)', 'Doğalgaz (Demo)'].map((prov) => (
                 <button
                   key={prov}
                   type="button"
                   onClick={() => setBillProvider(prov)}
-                  className={`min-h-[40px] px-2.5 rounded-xl text-xs font-bold border transition ${
+                  className={`min-h-[38px] px-2.5 rounded-xl text-xs font-bold border transition ${
                     billProvider === prov
-                      ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                      : 'border-slate-200 bg-white text-[#667085]'
+                      ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                      : 'border-slate-200 bg-white text-[#475467]'
                   }`}
                 >
                   {prov.replace(' (Demo)', '')}
@@ -157,7 +157,7 @@ export const TaskDetailScreen: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="bill-amount" className="block text-xs font-semibold text-[#112342] mb-1.5">
+              <label htmlFor="bill-amount" className="block text-xs font-semibold text-[#112342] mb-1">
                 Örnek Fatura Tutarı (TL)
               </label>
               <input
@@ -167,15 +167,15 @@ export const TaskDetailScreen: React.FC = () => {
                 max={20000}
                 value={billAmountInput}
                 onChange={(e) => setBillAmountInput(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-300 text-base font-bold text-[#112342]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-base font-bold text-[#112342]"
               />
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {[350, 750, 1250, 1800].map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => setBillAmountInput(String(preset))}
-                    className="px-3 py-1.5 rounded-lg bg-[#F4F5F9] hover:bg-[#E6F4ED] text-xs font-semibold text-[#112342] transition"
+                    className="px-2.5 py-1 rounded-lg bg-[#F4F6F8] hover:bg-[#E8F9EC] text-[11px] font-semibold text-[#112342] transition"
                   >
                     {preset.toLocaleString('tr-TR')} TL (+{calculateBillPoints(preset)} Puan)
                   </button>
@@ -183,40 +183,31 @@ export const TaskDetailScreen: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#F4F5F9] flex items-center justify-between text-sm">
-              <span className="text-[#667085]">Bu işlemden kazanılacak puan</span>
-              <span className="font-extrabold text-[#008C50]">
-                {remainingBillCap <= 0 ? 'Aylık limit doldu (0 Puan)' : `+${effectiveBillPoints} Puan`}
-              </span>
-            </div>
-
             <button
               type="button"
               disabled={remainingBillCap <= 0 || parsedBillAmount <= 0}
               onClick={handleBillSubmit}
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] disabled:bg-slate-300 text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] disabled:bg-slate-300 text-white font-bold text-sm shadow-md shadow-emerald-900/15 transition"
             >
               {remainingBillCap <= 0
-                ? 'Bu Ayki 120 Puan Üst Sınırına Ulaşıldı'
+                ? 'Aylık 120 Puan Üst Sınırına Ulaşıldı'
                 : `Demo Fatura Öde (+${effectiveBillPoints} Puan)`}
             </button>
 
             {billHistory.length > 0 && (
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-xs font-bold text-[#667085] mb-2">Son Demo Fatura İşlemleri</p>
-                <div className="space-y-1.5">
-                  {billHistory.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-slate-50"
-                    >
-                      <span className="font-semibold text-[#112342]">
-                        {item.provider} • {item.amount.toLocaleString('tr-TR')} TL
-                      </span>
-                      <span className="font-bold text-[#008C50]">+{item.points} Puan</span>
-                    </div>
-                  ))}
-                </div>
+              <div className="pt-2 border-t border-slate-100 space-y-1.5">
+                <p className="text-xs font-bold text-[#667085]">Son Demo Fatura İşlemleri</p>
+                {billHistory.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-slate-50"
+                  >
+                    <span className="font-semibold text-[#112342]">
+                      {item.provider} • {item.amount.toLocaleString('tr-TR')} TL
+                    </span>
+                    <span className="font-bold text-[#0E7A2F]">+{item.points} Puan</span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -228,15 +219,12 @@ export const TaskDetailScreen: React.FC = () => {
       const selectedTargetObj =
         SHOPPING_BUDGET_TARGETS.find((b) => b.amount === selectedBudget) ?? SHOPPING_BUDGET_TARGETS[1];
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-5">
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-4">
           <div>
-            <h3 className="text-sm font-extrabold text-[#112342]">
+            <h3 className="text-sm font-extrabold text-[#0B1F17]">
               1. Sektörünü Seç (İsteğe Bağlı)
             </h3>
-            <p className="text-xs text-[#667085] mt-0.5">
-              İstersen favori bir sektör belirleyebilir ya da tüm sektörlerde geçerli bırakabilirsin.
-            </p>
-            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
               {SHOPPING_SECTORS.map((sec) => {
                 const active = selectedSector === sec.id;
                 return (
@@ -245,14 +233,14 @@ export const TaskDetailScreen: React.FC = () => {
                     type="button"
                     disabled={isCompleted}
                     onClick={() => setSelectedSector(active ? undefined : sec.id)}
-                    className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${
+                    className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition ${
                       active
-                        ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                        : 'border-slate-200 bg-white text-[#112342] hover:border-slate-300'
+                        ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                        : 'border-slate-200 bg-white text-[#112342]'
                     }`}
                   >
                     <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                       style={{ backgroundColor: sec.bgSoft, color: sec.color }}
                     >
                       <DynamicIcon name={sec.iconName} className="w-4 h-4" />
@@ -265,10 +253,8 @@ export const TaskDetailScreen: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="text-sm font-extrabold text-[#112342]">
-              2. Bütçene Uygun Hedefini Seç
-            </h3>
-            <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <h3 className="text-sm font-extrabold text-[#0B1F17]">2. Bütçe Hedefini Seç</h3>
+            <div className="mt-2 space-y-2">
               {SHOPPING_BUDGET_TARGETS.map((opt) => {
                 const active = selectedBudget === opt.amount;
                 return (
@@ -277,17 +263,17 @@ export const TaskDetailScreen: React.FC = () => {
                     type="button"
                     disabled={isCompleted}
                     onClick={() => setSelectedBudget(opt.amount)}
-                    className={`p-3.5 rounded-2xl border-2 text-left transition ${
+                    className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${
                       active
-                        ? 'border-[#008C50] bg-[#E6F4ED]/70'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                        ? 'border-[#0E7A2F] bg-[#E8F9EC]'
+                        : 'border-slate-200 bg-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold text-[#112342]">{opt.label}</span>
-                      <span className="text-xs font-extrabold text-[#008C50]">+{opt.points} Puan</span>
+                    <div>
+                      <p className="text-sm font-extrabold text-[#0B1F17]">{opt.label}</p>
+                      <p className="text-[11px] text-[#475467]">{opt.note}</p>
                     </div>
-                    <p className="text-[11px] text-[#667085] mt-1">{opt.note}</p>
+                    <span className="text-xs font-extrabold text-[#0E7A2F]">+{opt.points} Puan</span>
                   </button>
                 );
               })}
@@ -304,9 +290,9 @@ export const TaskDetailScreen: React.FC = () => {
                   selectedBudgetTarget: selectedTargetObj.amount,
                 })
               }
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Demo Alışveriş Hedefini Tamamla (+{selectedTargetObj.points} Puan)
+              Göreve Başla (+{selectedTargetObj.points} Puan)
             </button>
           )}
         </div>
@@ -315,49 +301,43 @@ export const TaskDetailScreen: React.FC = () => {
 
     if (task.interactionType === 'travel_plan') {
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
-          <h3 className="text-sm font-extrabold text-[#112342]">Demo Seyahat Planını Oluştur</h3>
-          <div>
-            <p className="text-xs font-semibold text-[#667085] mb-2">Rota Önerisi Seç</p>
-            <div className="grid grid-cols-2 gap-2">
-              {['İzmir & Ege Kıyıları', 'Kapadokya Hafta Sonu', 'Antalya Sahilleri', 'Avrupa Şehir Turu'].map(
-                (dest) => (
-                  <button
-                    key={dest}
-                    type="button"
-                    disabled={isCompleted}
-                    onClick={() => setTravelDest(dest)}
-                    className={`min-h-[44px] px-3 rounded-xl border text-xs font-bold transition ${
-                      travelDest === dest
-                        ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                        : 'border-slate-200 text-[#112342]'
-                    }`}
-                  >
-                    {dest}
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-[#667085] mb-2">Tahmini Dönem</p>
-            <div className="grid grid-cols-3 gap-2">
-              {['Bu Ay', 'Önümüzdeki 3 Ay', 'Yaz Tatili'].map((s) => (
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Seyahat Planını Oluştur</h3>
+          <div className="grid grid-cols-2 gap-2">
+            {['İzmir & Ege Kıyıları', 'Kapadokya Hafta Sonu', 'Antalya Sahilleri', 'Avrupa Şehir Turu'].map(
+              (dest) => (
                 <button
-                  key={s}
+                  key={dest}
                   type="button"
                   disabled={isCompleted}
-                  onClick={() => setTravelSeason(s)}
-                  className={`min-h-[40px] px-2 rounded-xl border text-xs font-bold transition ${
-                    travelSeason === s
-                      ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                      : 'border-slate-200 text-[#112342]'
+                  onClick={() => setTravelDest(dest)}
+                  className={`min-h-[42px] px-2.5 rounded-xl border text-xs font-bold transition ${
+                    travelDest === dest
+                      ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                      : 'border-slate-200 bg-white text-[#112342]'
                   }`}
                 >
-                  {s}
+                  {dest}
                 </button>
-              ))}
-            </div>
+              )
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {['Bu Ay', 'Önümüzdeki 3 Ay', 'Yaz Tatili'].map((s) => (
+              <button
+                key={s}
+                type="button"
+                disabled={isCompleted}
+                onClick={() => setTravelSeason(s)}
+                className={`min-h-[38px] px-2 rounded-xl border text-xs font-bold transition ${
+                  travelSeason === s
+                    ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                    : 'border-slate-200 bg-white text-[#112342]'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
           </div>
           {!isCompleted && (
             <button
@@ -365,9 +345,9 @@ export const TaskDetailScreen: React.FC = () => {
               onClick={() =>
                 completeTask(task.id, { customLabel: `${travelDest} (${travelSeason})` })
               }
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Planı Kaydet (Demo) • +{task.maxPoints} Puan
+              Göreve Başla (+{task.maxPoints} Puan)
             </button>
           )}
         </div>
@@ -376,50 +356,45 @@ export const TaskDetailScreen: React.FC = () => {
 
     if (task.interactionType === 'savings_goal') {
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
-          <h3 className="text-sm font-extrabold text-[#112342]">Demo Birikim Hedefi</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="goal-name" className="block text-xs font-semibold text-[#667085] mb-1">
-                Hedef Adı
-              </label>
-              <input
-                id="goal-name"
-                type="text"
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Birikim Hedefi</h3>
+          <div>
+            <label htmlFor="goal-name" className="block text-xs font-semibold text-[#475467] mb-1">
+              Hedef Adı
+            </label>
+            <input
+              id="goal-name"
+              type="text"
+              disabled={isCompleted}
+              value={goalName}
+              onChange={(e) => setGoalName(e.target.value)}
+              className="w-full min-h-[42px] px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-[#112342]"
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {['500 TL / Ay', '1.500 TL / Ay', '3.000 TL / Ay'].map((amt) => (
+              <button
+                key={amt}
+                type="button"
                 disabled={isCompleted}
-                value={goalName}
-                onChange={(e) => setGoalName(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-slate-300 text-sm font-semibold text-[#112342]"
-              />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#667085] mb-1">Aylık Örnek Hedef</p>
-              <div className="grid grid-cols-3 gap-1.5">
-                {['500 TL / Ay', '1.500 TL / Ay', '3.000 TL / Ay'].map((amt) => (
-                  <button
-                    key={amt}
-                    type="button"
-                    disabled={isCompleted}
-                    onClick={() => setGoalMonthly(amt)}
-                    className={`min-h-[44px] px-1.5 rounded-xl border text-[11px] font-bold transition ${
-                      goalMonthly === amt
-                        ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                        : 'border-slate-200 text-[#112342]'
-                    }`}
-                  >
-                    {amt.replace(' / Ay', '')}
-                  </button>
-                ))}
-              </div>
-            </div>
+                onClick={() => setGoalMonthly(amt)}
+                className={`min-h-[40px] px-1.5 rounded-xl border text-xs font-bold transition ${
+                  goalMonthly === amt
+                    ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                    : 'border-slate-200 bg-white text-[#112342]'
+                }`}
+              >
+                {amt.replace(' / Ay', '')}
+              </button>
+            ))}
           </div>
           {!isCompleted && (
             <button
               type="button"
               onClick={() => completeTask(task.id, { customLabel: `${goalName} (${goalMonthly})` })}
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Birikim Hedefini Oluştur (Demo) • +{task.maxPoints} Puan
+              Göreve Başla (+{task.maxPoints} Puan)
             </button>
           )}
         </div>
@@ -428,11 +403,8 @@ export const TaskDetailScreen: React.FC = () => {
 
     if (task.interactionType === 'money_transfer') {
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
-          <h3 className="text-sm font-extrabold text-[#112342]">Demo Para Transferi Akışı</h3>
-          <p className="text-xs text-[#667085]">
-            Gerçek IBAN veya hesap hareketi oluşmaz; hızlı transfer deneyimi simüle edilir.
-          </p>
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Para Transferi</h3>
           <div className="grid grid-cols-2 gap-2">
             {['Ece Yılmaz (Demo Kişi)', 'Mert Kaya (Demo Kişi)'].map((person) => (
               <button
@@ -440,10 +412,10 @@ export const TaskDetailScreen: React.FC = () => {
                 type="button"
                 disabled={isCompleted}
                 onClick={() => setTransferRecipient(person)}
-                className={`min-h-[44px] px-3 rounded-xl border text-xs font-bold transition ${
+                className={`min-h-[42px] px-2.5 rounded-xl border text-xs font-bold transition ${
                   transferRecipient === person
-                    ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                    : 'border-slate-200 text-[#112342]'
+                    ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                    : 'border-slate-200 bg-white text-[#112342]'
                 }`}
               >
                 {person}
@@ -457,10 +429,10 @@ export const TaskDetailScreen: React.FC = () => {
                 type="button"
                 disabled={isCompleted}
                 onClick={() => setTransferAmount(amt)}
-                className={`min-h-[40px] rounded-xl border text-xs font-bold transition ${
+                className={`min-h-[38px] rounded-xl border text-xs font-bold transition ${
                   transferAmount === amt
-                    ? 'border-[#008C50] bg-[#E6F4ED] text-[#005A38]'
-                    : 'border-slate-200 text-[#112342]'
+                    ? 'border-[#0E7A2F] bg-[#E8F9EC] text-[#0E7A2F]'
+                    : 'border-slate-200 bg-white text-[#112342]'
                 }`}
               >
                 {amt}
@@ -471,9 +443,9 @@ export const TaskDetailScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => completeTask(task.id, { customLabel: `${transferRecipient} • ${transferAmount}` })}
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Demo Transferi Onayla (+{task.maxPoints} Puan)
+              Göreve Başla (+{task.maxPoints} Puan)
             </button>
           )}
         </div>
@@ -492,8 +464,8 @@ export const TaskDetailScreen: React.FC = () => {
         );
       };
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-3">
-          <h3 className="text-sm font-extrabold text-[#112342]">Keşif Kontrol Listesi</h3>
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-2.5">
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Keşif Kontrol Listesi</h3>
           {items.map((it) => {
             const checked = checkedFeatures.includes(it.id) || isCompleted;
             return (
@@ -502,20 +474,20 @@ export const TaskDetailScreen: React.FC = () => {
                 type="button"
                 disabled={isCompleted}
                 onClick={() => toggleItem(it.id)}
-                className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between transition ${
-                  checked ? 'border-[#008C50] bg-[#E6F4ED]/60' : 'border-slate-200'
+                className={`w-full p-3 rounded-xl border text-left flex items-center justify-between transition ${
+                  checked ? 'border-[#0E7A2F] bg-[#E8F9EC]' : 'border-slate-200 bg-white'
                 }`}
               >
                 <div>
-                  <p className="text-sm font-bold text-[#112342]">{it.id}</p>
-                  <p className="text-xs text-[#667085]">{it.desc}</p>
+                  <p className="text-xs font-bold text-[#0B1F17]">{it.id}</p>
+                  <p className="text-[11px] text-[#475467]">{it.desc}</p>
                 </div>
                 <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                    checked ? 'bg-[#008C50] text-white' : 'border-2 border-slate-300'
+                  className={`w-5.5 h-5.5 rounded-full flex items-center justify-center ${
+                    checked ? 'bg-[#0E7A2F] text-white' : 'border-2 border-slate-300'
                   }`}
                 >
-                  {checked && <Check className="w-3.5 h-3.5" />}
+                  {checked && <Check className="w-3 h-3" />}
                 </span>
               </button>
             );
@@ -524,9 +496,9 @@ export const TaskDetailScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => completeTask(task.id)}
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Keşfi Tamamla (+{task.maxPoints} Puan)
+              Göreve Başla (+{task.maxPoints} Puan)
             </button>
           )}
         </div>
@@ -536,10 +508,10 @@ export const TaskDetailScreen: React.FC = () => {
     if (task.interactionType === 'invite_friend') {
       const code = 'DENIZ-YOLCULUGUM-2026';
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
-          <h3 className="text-sm font-extrabold text-[#112342]">Sana Özel Demo Davet Kodun</h3>
-          <div className="p-3.5 rounded-xl bg-[#F4F5F9] border border-dashed border-[#008C50]/50 flex items-center justify-between gap-2">
-            <span className="font-mono font-bold text-sm text-[#005A38]">{code}</span>
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Sana Özel Demo Davet Kodun</h3>
+          <div className="p-3 rounded-xl bg-white border border-dashed border-[#0E7A2F]/50 flex items-center justify-between gap-2">
+            <span className="font-mono font-bold text-xs text-[#0E7A2F]">{code}</span>
             <button
               type="button"
               onClick={() => {
@@ -547,9 +519,9 @@ export const TaskDetailScreen: React.FC = () => {
                 setCopiedCode(true);
                 showToast('Demo davet kodu kopyalandı!');
               }}
-              className="min-h-[38px] px-3 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#112342] inline-flex items-center gap-1.5"
+              className="min-h-[34px] px-3 rounded-lg bg-[#E8F9EC] text-xs font-bold text-[#0E7A2F] inline-flex items-center gap-1"
             >
-              {copiedCode ? <Check className="w-3.5 h-3.5 text-[#008C50]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedCode ? 'Kopyalandı' : 'Kopyala'}</span>
             </button>
           </div>
@@ -557,9 +529,9 @@ export const TaskDetailScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => completeTask(task.id)}
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Demo Daveti Tamamla (+{task.maxPoints} Puan)
+              Göreve Başla (+{task.maxPoints} Puan)
             </button>
           )}
         </div>
@@ -576,31 +548,27 @@ export const TaskDetailScreen: React.FC = () => {
           title: 'Acil Durum Fonu Neden Önemli?',
           body: 'Beklenmedik harcamalara karşı birkaç aylık temel giderini ayrı bir birikim hedefinde tutmak finansal huzur sağlar.',
         },
-        {
-          title: 'Keşif Odaklı Finansal Kararlar',
-          body: 'Herhangi bir bankacılık veya sigorta ürününe karar vermeden önce temel koşullarını ve ihtiyaçlarına uygunluğunu incelemek en sağlıklı adımdır.',
-        },
       ];
       return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-3">
-          <h3 className="text-sm font-extrabold text-[#112342]">Kısa Bilgilendirme Kartları</h3>
+        <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-2.5">
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Kısa Bilgilendirme Kartları</h3>
           {cards.map((card, idx) => {
             const opened = readCards.includes(idx) || isCompleted;
             return (
               <div
                 key={card.title}
                 onClick={() => setReadCards((prev) => (prev.includes(idx) ? prev : [...prev, idx]))}
-                className={`p-4 rounded-xl border cursor-pointer transition ${
-                  opened ? 'border-[#008C50]/40 bg-[#F8FDFB]' : 'border-slate-200 bg-white'
+                className={`p-3.5 rounded-xl border cursor-pointer transition ${
+                  opened ? 'border-[#0E7A2F]/40 bg-white' : 'border-slate-200 bg-white'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-[#112342]">
+                  <p className="text-xs font-bold text-[#0B1F17]">
                     {idx + 1}. {card.title}
                   </p>
-                  {opened && <CheckCircle2 className="w-4 h-4 text-[#008C50] shrink-0" />}
+                  {opened && <CheckCircle2 className="w-4 h-4 text-[#0E7A2F] shrink-0" />}
                 </div>
-                <p className="text-xs text-[#667085] mt-1.5 leading-relaxed">{card.body}</p>
+                <p className="text-[11.5px] text-[#475467] mt-1 leading-snug">{card.body}</p>
               </div>
             );
           })}
@@ -608,153 +576,124 @@ export const TaskDetailScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => completeTask(task.id)}
-              className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
+              className="w-full min-h-[52px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-base shadow-md shadow-emerald-900/15 transition"
             >
-              Bilgilendirmeyi Tamamla (+{task.maxPoints} Puan)
+              Göreve Başla (+{task.maxPoints} Puan)
             </button>
           )}
         </div>
       );
     }
 
-    // Default simple_action interactive card
-    return (
-      <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 text-[#005A38]">
-          <Sparkles className="w-5 h-5 text-[#008C50]" />
-          <h3 className="text-sm font-extrabold">Hızlı Demo Tamamlama</h3>
-        </div>
-        <p className="text-xs text-[#667085] leading-relaxed">
-          Bu görev satın alma veya başvuru şartı olmadan keşif amaçlı tamamlanabilir. Demo butonuna
-          dokunduğunda puanın hesabına eklenir.
-        </p>
-        {!isCompleted && (
-          <button
-            type="button"
-            onClick={() => completeTask(task.id)}
-            className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
-          >
-            Görevi Demo Olarak Tamamla (+{task.maxPoints} Puan)
-          </button>
-        )}
-      </div>
-    );
+    // Default simple_action -> clean full-width dark green CTA matching Mockup 5
+    return !isCompleted ? (
+      <button
+        type="button"
+        onClick={() => completeTask(task.id)}
+        className="w-full min-h-[54px] rounded-full bg-[#0A7D28] hover:bg-[#086320] text-white font-bold text-[16px] shadow-md shadow-emerald-900/15 transition active:scale-[0.99]"
+      >
+        Göreve Başla
+      </button>
+    ) : null;
   };
 
   return (
-    <Layout title="Görev Detayı" showBack>
-      <div className="max-w-3xl mx-auto space-y-4 animate-fade-in">
-        {/* Hero Card */}
-        <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-xs">
-          {task.image && (
-            <div className="relative h-44 sm:h-52 w-full">
+    <Layout hideTopBar whiteBg>
+      <div className="space-y-4 animate-fade-in pb-2">
+        {/* Garanti BBVA + 🌱 Yolculuğum pill matching Mockup 5 */}
+        <YolculugumBrandBar variant="pill" />
+
+        {/* ← Görev Detayı */}
+        <MockupTitleRow title="Görev Detayı" onBack={goBack} align="center" />
+
+        {/* Rounded Hero Image with Overlapping Circular Icon Badge (Mockup 5) */}
+        <div className="relative pb-5">
+          <div className="rounded-[22px] overflow-hidden h-44 w-full bg-[#EBF9EE] shadow-[0_6px_20px_rgba(17,35,66,0.08)]">
+            {task.image ? (
               <img src={task.image} alt={task.title} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#112342]/75 via-[#112342]/20 to-transparent" />
-              <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-white text-[#008C50] flex items-center justify-center shadow-sm">
-                    <DynamicIcon name={task.iconName} className="w-6 h-6" />
-                  </div>
-                  <div className="text-white">
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#008C50] text-[11px] font-bold mb-1">
-                      {isCompleted ? `Tamamlandı (+${userTask?.awardedPoints} Puan)` : task.rewardLabel}
-                    </span>
-                    <h2 className="text-lg sm:text-xl font-extrabold leading-tight">{task.title}</h2>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="p-5 space-y-4">
-            <p className="text-sm text-[#112342] leading-relaxed">{task.description}</p>
-
-            {/* Ödül Kazanımı */}
-            <div className="p-4 rounded-2xl bg-[#E6F4ED]/70 border border-[#008C50]/15">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#005A38] mb-1">
-                Ödül Kazanımı
-              </p>
-              <p className="text-sm text-[#112342] font-medium">{task.rewardRule}</p>
-            </div>
-
-            {isCompleted && (
-              <div className="p-4 rounded-2xl bg-[#008C50] text-white flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-6 h-6 shrink-0" />
-                  <div>
-                    <p className="text-sm font-bold">Bu görevi tamamladın!</p>
-                    <p className="text-xs text-emerald-100">
-                      Toplam +{userTask?.awardedPoints} puan kazandın. Aynı görevden tekrar puan verilmez.
-                    </p>
-                  </div>
-                </div>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-[#0E7A2F]">
+                <DynamicIcon name={task.iconName} className="w-12 h-12" />
               </div>
             )}
           </div>
+          <div className="absolute bottom-0 left-3.5 w-14 h-14 rounded-full bg-[#E8F9EC] border-[4px] border-white text-[#0E7A2F] flex items-center justify-center shadow-sm">
+            <DynamicIcon name={task.iconName} className="w-6.5 h-6.5" strokeWidth={2} />
+          </div>
         </div>
 
-        {/* Interactive Demo Module */}
-        {renderInteractiveSection()}
-
-        {/* Nasıl Tamamlanır? */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/70 shadow-xs">
-          <h3 className="text-sm font-extrabold text-[#112342] mb-3">Nasıl Tamamlanır?</h3>
-          <ol className="space-y-2.5">
-            {task.howToComplete.map((step, idx) => (
-              <li key={idx} className="flex items-start gap-3 text-sm text-[#112342]">
-                <span className="w-6 h-6 rounded-full bg-[#E6F4ED] text-[#005A38] text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                  {idx + 1}
-                </span>
-                <span className="leading-relaxed">{step}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Collapsible Kampanya Şartları */}
-        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-xs overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setTermsOpen((v) => !v)}
-            aria-expanded={termsOpen}
-            className="w-full min-h-[52px] px-5 py-3.5 flex items-center justify-between text-left"
-          >
-            <span className="text-sm font-extrabold text-[#112342] inline-flex items-center gap-2">
-              <Info className="w-4 h-4 text-[#008C50]" />
-              Kampanya Şartları ve Demo Bilgilendirmesi
+        {/* Title + Soft Green Points Pill + Description */}
+        <div className="space-y-2.5">
+          <h2 className="text-[22px] font-extrabold text-[#0B1F17] leading-tight tracking-tight">
+            {task.title}
+          </h2>
+          <div>
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E4F8E9] text-[#0E7A2F] text-[15px] font-extrabold">
+              {isCompleted ? `Tamamlandı (+${userTask?.awardedPoints} Puan)` : task.rewardLabel}
             </span>
-            {termsOpen ? (
-              <ChevronUp className="w-4 h-4 text-[#667085]" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-[#667085]" />
-            )}
-          </button>
-          {termsOpen && (
-            <div className="px-5 pb-4 pt-1 border-t border-slate-100">
-              <ul className="space-y-2 text-xs text-[#667085] list-disc pl-4">
-                {task.terms.map((term, idx) => (
-                  <li key={idx} className="leading-relaxed">
-                    {term}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          </div>
+          <p className="text-[14px] text-[#374151] leading-relaxed">{task.description}</p>
         </div>
+
+        <hr className="border-slate-100" />
+
+        {/* "Görev ilerlemen" Section matching Mockup 5 */}
+        <div className="space-y-2.5">
+          <h3 className="text-[16px] font-extrabold text-[#0B1F17]">Görev ilerlemen</h3>
+          <div className="flex items-baseline justify-between">
+            <span className="text-[18px] font-extrabold text-[#0E7A2F]">{progressCurrentLabel}</span>
+            <span className="text-[14px] font-bold text-[#667085]">{progressTargetLabel}</span>
+          </div>
+          <div className="h-2.5 bg-[#E9ECEF] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#0E8A2D] rounded-full transition-all duration-500"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          <div className="rounded-2xl bg-[#EEF9F0] px-3.5 py-2.5 flex items-center gap-2.5 text-[13px] text-[#1F2937]">
+            <Target className="w-4.5 h-4.5 text-[#0E7A2F] shrink-0" />
+            <span className="leading-snug font-medium">{remainingHint}</span>
+          </div>
+        </div>
+
+        <hr className="border-slate-100" />
+
+        {/* "Görev koşulları" Section matching Mockup 5 */}
+        <div className="flex items-start gap-2.5">
+          <FileText className="w-5 h-5 text-[#0E7A2F] shrink-0 mt-0.5" />
+          <div className="space-y-1.5">
+            <h3 className="text-[15px] font-extrabold text-[#0B1F17]">Görev koşulları</h3>
+            <p className="text-[13px] text-[#475467] leading-relaxed">
+              {task.terms.join(' ')}
+            </p>
+          </div>
+        </div>
+
+        {/* Interactive Demo Controls & Primary CTA */}
+        <div className="pt-1">{renderInteractiveSection()}</div>
+
+        {isCompleted && (
+          <div className="p-3.5 rounded-2xl bg-[#E8F9EC] border border-[#BCE4C5] flex items-center gap-2.5 text-[#0E7A2F]">
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <p className="text-xs font-bold">
+              Bu görevi tamamladın ve +{userTask?.awardedPoints} puan kazandın!
+            </p>
+          </div>
+        )}
 
         {/* Optional Skip Action */}
         {!isCompleted && (
-          <div className="flex justify-center pt-1">
+          <div className="flex justify-center">
             <button
               type="button"
               onClick={() => {
                 skipTask(task.id);
                 navigate('tasks');
               }}
-              className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#667085] hover:bg-slate-200/60 inline-flex items-center gap-1.5 transition"
+              className="min-h-[38px] px-4 rounded-full text-xs font-semibold text-[#667085] hover:bg-slate-100 inline-flex items-center gap-1.5 transition"
             >
-              <SkipForward className="w-4 h-4" />
-              <span>Bu görevi şimdilik atla (İsteğe bağlı)</span>
+              <SkipForward className="w-3.5 h-3.5" />
+              <span>Bu görevi şimdilik atla</span>
             </button>
           </div>
         )}

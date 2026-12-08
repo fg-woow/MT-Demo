@@ -22,6 +22,7 @@ interface LayoutProps {
   hideChrome?: boolean;
   darkHeader?: boolean;
   hideTopBar?: boolean;
+  whiteBg?: boolean;
 }
 
 const BOTTOM_NAV_ITEMS: {
@@ -43,6 +44,7 @@ export const Layout: React.FC<LayoutProps> = ({
   hideChrome = false,
   darkHeader = false,
   hideTopBar = false,
+  whiteBg = false,
 }) => {
   const { nav, navigate, goBack, showToast } = useApp();
   const [wideMode, setWideMode] = useState(false);
@@ -107,7 +109,9 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Main App Shell (Fixed phone-proportioned frame on desktop, full viewport height on mobile) */}
       <div
-        className={`w-full flex-1 min-h-0 flex flex-col bg-[#F7F9FB] text-[#112342] relative overflow-hidden transition-all duration-300 ${
+        className={`w-full flex-1 min-h-0 flex flex-col ${
+          whiteBg ? 'bg-white' : 'bg-[#F7F9FB]'
+        } text-[#112342] relative overflow-hidden transition-all duration-300 ${
           wideMode
             ? 'max-w-[1140px] sm:rounded-[28px] sm:shadow-xl sm:border sm:border-slate-200/90'
             : 'max-w-[420px] sm:max-h-[844px] sm:rounded-[40px] sm:shadow-[0_24px_70px_rgba(17,35,66,0.16)] sm:border-[6px] sm:border-[#1E293B]'
