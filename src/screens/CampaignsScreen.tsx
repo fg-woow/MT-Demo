@@ -83,7 +83,7 @@ export const CampaignsScreen: React.FC = () => {
                   key={camp.id}
                   type="button"
                   onClick={() => navigate('campaign_detail', { campaignId: camp.id })}
-                  className="w-full bg-white rounded-[22px] overflow-hidden border border-slate-100 shadow-[0_6px_22px_rgba(17,35,66,0.07)] hover:border-[#16A34A]/35 transition text-left flex min-h-[144px] active:scale-[0.99]"
+                  className="w-full bg-white rounded-[22px] overflow-hidden border border-slate-100 shadow-[0_6px_22px_rgba(17,35,66,0.07)] hover:border-[#16A34A]/35 transition text-left flex items-stretch min-h-[144px] active:scale-[0.99]"
                 >
                   {/* Left Text & Icon Column */}
                   <div className="flex-1 min-w-0 p-4 pr-2 flex flex-col justify-between">
