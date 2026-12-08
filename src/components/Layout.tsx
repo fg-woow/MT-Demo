@@ -80,7 +80,7 @@ export const Layout: React.FC<LayoutProps> = ({
       <div className="hidden lg:flex shrink-0 items-center justify-between w-full max-w-[1140px] mb-3 px-1">
         <div className="flex items-center gap-2 text-xs text-[#475569]">
           <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white text-[#005A38] font-bold shadow-2xs border border-slate-200/80">
-            Garanti BBVA Yolculuğum • Konsept Demo
+            Garanti BBVA • Yolculuğum
           </span>
         </div>
         <div className="inline-flex bg-white p-1 rounded-full shadow-2xs border border-slate-200/80">
@@ -147,7 +147,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    showToast('Demo bildirimleri güncel. Yeni görev ve kampanyaları inceleyebilirsin.')
+                    showToast('Bildirimlerin güncel. Yeni görev ve kampanyaları inceleyebilirsin.')
                   }
                   aria-label="Bildirimler"
                   className={`relative min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full transition ${

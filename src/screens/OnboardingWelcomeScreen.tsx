@@ -19,7 +19,7 @@ export const OnboardingWelcomeScreen: React.FC = () => {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => showToast('Demo bildirimleri aktif.')}
+                onClick={() => showToast('Bildirimler aktif.')}
                 aria-label="Bildirimler"
                 className="w-9 h-9 rounded-full inline-flex items-center justify-center text-[#112342] hover:bg-slate-100"
               >

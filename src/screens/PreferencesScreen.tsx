@@ -129,7 +129,7 @@ export const PreferencesScreen: React.FC = () => {
         <section className="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-[#008C50]" />
-            <h2 className="text-base font-extrabold text-[#112342]">Bildirim Tercihleri (Demo)</h2>
+            <h2 className="text-base font-extrabold text-[#112342]">Bildirim Tercihleri</h2>
           </div>
           {[
             {
@@ -182,10 +182,9 @@ export const PreferencesScreen: React.FC = () => {
 
         {/* Demo Controls & Reset */}
         <section className="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-xs space-y-3">
-          <h2 className="text-base font-extrabold text-[#112342]">Demo Kontrolleri</h2>
+          <h2 className="text-base font-extrabold text-[#112342]">Hesap Sıfırlama</h2>
           <p className="text-xs text-[#667085]">
-            Prototipi tekrar test etmek için demoyu başlangıç durumuna döndürebilir veya sıfırdan
-            başlatabilirsin.
+            Yolculuğum ilerlemeni başlangıç durumuna döndürebilir veya sıfırdan başlatabilirsin.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <button
@@ -194,7 +193,7 @@ export const PreferencesScreen: React.FC = () => {
               className="min-h-[46px] px-4 rounded-xl bg-[#F4F5F9] hover:bg-slate-200/80 text-[#112342] text-xs font-bold inline-flex items-center justify-center gap-2 transition"
             >
               <RotateCcw className="w-4 h-4 text-[#008C50]" />
-              <span>Demoyu Sıfırla (320 Puan)</span>
+              <span>Başlangıca Sıfırla (320 Puan)</span>
             </button>
             <button
               type="button"

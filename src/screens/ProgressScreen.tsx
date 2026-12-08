@@ -41,14 +41,14 @@ export const ProgressScreen: React.FC = () => {
           <div className="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs">
             <p className="text-xs font-semibold text-[#667085]">Aktif Kampanya</p>
             <p className="text-2xl font-extrabold text-[#112342] mt-1">{activeCampaignCount}</p>
-            <p className="text-[11px] text-[#667085] mt-0.5">Demo kampanyalar</p>
+            <p className="text-[11px] text-[#667085] mt-0.5">Katıldığın fırsatlar</p>
           </div>
           <div className="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs">
             <p className="text-xs font-semibold text-[#667085]">Tahmini Fayda</p>
             <p className="text-2xl font-extrabold text-[#D9A441] mt-1">
               {totalBenefitTL.toLocaleString('tr-TR')} TL
             </p>
-            <p className="text-[11px] text-[#667085] mt-0.5">{rewards.length} demo ödül</p>
+            <p className="text-[11px] text-[#667085] mt-0.5">{rewards.length} aktif ödül</p>
           </div>
         </div>
 

@@ -37,7 +37,7 @@ export const TaskDetailScreen: React.FC = () => {
   );
 
   // Bill payment simulator state
-  const [billProvider, setBillProvider] = useState('Elektrik (Demo)');
+  const [billProvider, setBillProvider] = useState('Elektrik');
   const [billAmountInput, setBillAmountInput] = useState<string>('750');
   const monthlyBillPoints = userTask?.meta?.monthlyBillPoints ?? 0;
   const billHistory = userTask?.meta?.billHistory ?? [];
@@ -55,7 +55,7 @@ export const TaskDetailScreen: React.FC = () => {
   const [goalMonthly, setGoalMonthly] = useState('1.500 TL / Ay');
 
   // Money transfer state
-  const [transferRecipient, setTransferRecipient] = useState('Ece Yılmaz (Demo Kişi)');
+  const [transferRecipient, setTransferRecipient] = useState('Ece Yılmaz');
   const [transferAmount, setTransferAmount] = useState('250 TL');
 
   // Explore app checklist state
@@ -69,7 +69,7 @@ export const TaskDetailScreen: React.FC = () => {
 
   const handleBillSubmit = () => {
     if (parsedBillAmount <= 0) {
-      showToast('Lütfen 0 TL’den büyük bir demo tutar gir.');
+      showToast('Lütfen 0 TL’den büyük bir tutar gir.');
       return;
     }
     if (remainingBillCap <= 0) {
@@ -109,7 +109,7 @@ export const TaskDetailScreen: React.FC = () => {
               Fatura Tutarına Göre Puan Tablosu
             </h3>
             <p className="text-xs text-[#475467] mb-3">
-              Aylık fatura puanı üst sınırı <strong>{MONTHLY_BILL_POINTS_CAP} puan</strong> (demo).
+              Aylık fatura puanı üst sınırı <strong>{MONTHLY_BILL_POINTS_CAP} puan</strong>.
             </p>
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <table className="w-full text-xs">
@@ -136,11 +136,11 @@ export const TaskDetailScreen: React.FC = () => {
           <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3.5">
             <div className="flex items-center gap-2">
               <Receipt className="w-4.5 h-4.5 text-[#0E7A2F]" />
-              <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Fatura Ödeme Simülatörü</h3>
+              <h3 className="text-sm font-extrabold text-[#0B1F17]">Hızlı Fatura Ödeme</h3>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {['Elektrik (Demo)', 'Su (Demo)', 'İnternet (Demo)', 'Doğalgaz (Demo)'].map((prov) => (
+              {['Elektrik', 'Su', 'İnternet', 'Doğalgaz'].map((prov) => (
                 <button
                   key={prov}
                   type="button"
@@ -151,7 +151,7 @@ export const TaskDetailScreen: React.FC = () => {
                       : 'border-slate-200 bg-white text-[#475467]'
                   }`}
                 >
-                  {prov.replace(' (Demo)', '')}
+                  {prov}
                 </button>
               ))}
             </div>
@@ -191,12 +191,12 @@ export const TaskDetailScreen: React.FC = () => {
             >
               {remainingBillCap <= 0
                 ? 'Aylık 120 Puan Üst Sınırına Ulaşıldı'
-                : `Demo Fatura Öde (+${effectiveBillPoints} Puan)`}
+                : `Fatura Öde (+${effectiveBillPoints} Puan)`}
             </button>
 
             {billHistory.length > 0 && (
               <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                <p className="text-xs font-bold text-[#667085]">Son Demo Fatura İşlemleri</p>
+                <p className="text-xs font-bold text-[#667085]">Son Fatura İşlemleri</p>
                 {billHistory.map((item) => (
                   <div
                     key={item.id}
@@ -302,7 +302,7 @@ export const TaskDetailScreen: React.FC = () => {
     if (task.interactionType === 'travel_plan') {
       return (
         <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
-          <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Seyahat Planını Oluştur</h3>
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Seyahat Planını Oluştur</h3>
           <div className="grid grid-cols-2 gap-2">
             {['İzmir & Ege Kıyıları', 'Kapadokya Hafta Sonu', 'Antalya Sahilleri', 'Avrupa Şehir Turu'].map(
               (dest) => (
@@ -357,7 +357,7 @@ export const TaskDetailScreen: React.FC = () => {
     if (task.interactionType === 'savings_goal') {
       return (
         <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
-          <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Birikim Hedefi</h3>
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Birikim Hedefi</h3>
           <div>
             <label htmlFor="goal-name" className="block text-xs font-semibold text-[#475467] mb-1">
               Hedef Adı
@@ -404,9 +404,9 @@ export const TaskDetailScreen: React.FC = () => {
     if (task.interactionType === 'money_transfer') {
       return (
         <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
-          <h3 className="text-sm font-extrabold text-[#0B1F17]">Demo Para Transferi</h3>
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Hızlı Para Transferi</h3>
           <div className="grid grid-cols-2 gap-2">
-            {['Ece Yılmaz (Demo Kişi)', 'Mert Kaya (Demo Kişi)'].map((person) => (
+            {['Ece Yılmaz', 'Mert Kaya'].map((person) => (
               <button
                 key={person}
                 type="button"
@@ -509,7 +509,7 @@ export const TaskDetailScreen: React.FC = () => {
       const code = 'DENIZ-YOLCULUGUM-2026';
       return (
         <div className="bg-[#F9FBFA] rounded-2xl p-4 border border-slate-100 space-y-3.5">
-          <h3 className="text-sm font-extrabold text-[#0B1F17]">Sana Özel Demo Davet Kodun</h3>
+          <h3 className="text-sm font-extrabold text-[#0B1F17]">Sana Özel Davet Kodun</h3>
           <div className="p-3 rounded-xl bg-white border border-dashed border-[#0E7A2F]/50 flex items-center justify-between gap-2">
             <span className="font-mono font-bold text-xs text-[#0E7A2F]">{code}</span>
             <button
@@ -517,7 +517,7 @@ export const TaskDetailScreen: React.FC = () => {
               onClick={() => {
                 navigator.clipboard?.writeText(code).catch(() => {});
                 setCopiedCode(true);
-                showToast('Demo davet kodu kopyalandı!');
+                showToast('Davet kodu kopyalandı!');
               }}
               className="min-h-[34px] px-3 rounded-lg bg-[#E8F9EC] text-xs font-bold text-[#0E7A2F] inline-flex items-center gap-1"
             >

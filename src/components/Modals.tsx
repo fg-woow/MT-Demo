@@ -100,7 +100,7 @@ export const GlobalModals: React.FC = () => {
                     </div>
                     <p className="text-sm font-bold text-[#112342]">Sürpriz Hediye Kutusu Kazandın!</p>
                     <p className="text-xs text-[#667085] mt-0.5">
-                      Başarı anına özel demo hediyeni açmak için dokun.
+                      Başarı anına özel hediyeni açmak için dokun.
                     </p>
                     <button
                       onClick={openSurpriseBox}
@@ -114,7 +114,7 @@ export const GlobalModals: React.FC = () => {
                     <Sparkles className="w-6 h-6 text-[#D9A441] mx-auto mb-1" />
                     <p className="text-sm font-bold text-[#112342]">{taskFeedback.surpriseRewardTitle}</p>
                     <p className="text-xs text-[#667085] mt-1">
-                      Demo ödülün <strong>Ödüllerim</strong> ekranına eklendi.
+                      Ödülün <strong>Ödüllerim</strong> ekranına eklendi.
                     </p>
                   </div>
                 )}

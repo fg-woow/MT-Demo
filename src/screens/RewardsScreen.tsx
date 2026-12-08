@@ -242,7 +242,7 @@ export const RewardsScreen: React.FC = () => {
                           type="button"
                           onClick={() => {
                             navigator.clipboard?.writeText(reward.demoCode).catch(() => {});
-                            showToast('Demo ödül kodu kopyalandı.');
+                            showToast('Ödül kodu kopyalandı.');
                           }}
                           className="text-[11.5px] font-bold text-[#0E7A2F] inline-flex items-center gap-1"
                         >

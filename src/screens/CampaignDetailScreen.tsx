@@ -46,9 +46,6 @@ export const CampaignDetailScreen: React.FC = () => {
                 <span className="px-3 py-1 rounded-full bg-white text-[#005A38] text-xs font-extrabold">
                   {camp.valueLabel}
                 </span>
-                <span className="px-3 py-1 rounded-full bg-[#112342]/80 text-white text-xs font-bold">
-                  Konsept Örnek
-                </span>
               </div>
               <div className="absolute bottom-4 left-5 right-5 text-white">
                 <p className="text-xs text-white/85 font-medium">{camp.brandExample}</p>
@@ -131,7 +128,7 @@ export const CampaignDetailScreen: React.FC = () => {
                       <div>
                         <p className="text-sm font-bold">Kampanya Aktif!</p>
                         <p className="text-xs text-emerald-100">
-                          Demo avantajın Ödüllerim ekranında seni bekliyor.
+                          Avantajın Ödüllerim ekranında seni bekliyor.
                         </p>
                       </div>
                     </div>
@@ -149,7 +146,7 @@ export const CampaignDetailScreen: React.FC = () => {
                     onClick={handleStart}
                     className="w-full min-h-[50px] rounded-2xl bg-[#008C50] hover:bg-[#005A38] text-white font-bold text-sm transition"
                   >
-                    Kampanyayı Başlat (Demo)
+                    Kampanyayı Başlat
                   </button>
                 )}
 
@@ -189,7 +186,7 @@ export const CampaignDetailScreen: React.FC = () => {
           <div className="pt-3 border-t border-slate-100">
             <h3 className="text-sm font-extrabold text-[#112342] mb-2 inline-flex items-center gap-1.5">
               <Info className="w-4 h-4 text-[#008C50]" />
-              Kampanya Koşulları (Konsept Demo)
+              Kampanya Koşulları
             </h3>
             <ul className="space-y-2 text-xs text-[#667085] list-disc pl-4">
               {camp.terms.map((t, i) => (

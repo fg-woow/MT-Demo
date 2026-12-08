@@ -31,7 +31,7 @@ export const HomeScreen: React.FC = () => {
       icon: Car,
       bg: '#E6F4ED',
       color: '#008C50',
-      action: () => showToast('Aracım (Temsili Demo): Yakıt harcamaları ve HGS özeti burada yer alır.'),
+      action: () => showToast('Aracım: Yakıt harcamaları ve HGS özeti burada yer alır.'),
     },
     {
       title: 'Evim',
@@ -47,7 +47,7 @@ export const HomeScreen: React.FC = () => {
       icon: Users,
       bg: '#FEF7E6',
       color: '#D9A441',
-      action: () => showToast('Ailem (Temsili Demo): Aile içi bütçe ve paylaşım özeti burada yer alır.'),
+      action: () => showToast('Ailem: Aile içi bütçe ve paylaşım özeti burada yer alır.'),
     },
     {
       title: 'Seyahatim',
@@ -71,7 +71,7 @@ export const HomeScreen: React.FC = () => {
       icon: Leaf,
       bg: '#DCFCE7',
       color: '#15803D',
-      action: () => showToast('Ekolojik Durumum (Temsili Demo): Dijital ekstre ile kağıt tasarrufu sağladın.'),
+      action: () => showToast('Ekolojik Durumum: Dijital ekstre ile kağıt tasarrufu sağladın.'),
     },
   ];
 
@@ -165,21 +165,21 @@ export const HomeScreen: React.FC = () => {
                 <Wallet className="w-4 h-4 text-[#008C50]" />
                 Vadesiz TL Hesabım
               </span>
-              <span className="text-[10px] font-semibold text-[#667085] bg-slate-100 px-2 py-0.5 rounded-full">
-                Temsili Veri
+              <span className="text-[10px] font-semibold text-[#008C50] bg-[#E6F4ED] px-2 py-0.5 rounded-full">
+                Aktif
               </span>
             </div>
             <p className="text-2xl font-extrabold text-[#112342]">
               {hideBalances ? '•••••• TL' : '24.650,00 TL'}
             </p>
-            <p className="text-xs text-[#667085] mt-1">Kadıköy Şubesi • Demo Hesap</p>
+            <p className="text-xs text-[#667085] mt-1">Kadıköy Şubesi • Vadesiz Hesap</p>
             <div className="mt-4 pt-3 border-t border-slate-100 flex gap-2">
               <button
                 type="button"
                 onClick={() => navigate('task_detail', { taskId: 'para-transferi' })}
                 className="flex-1 min-h-[40px] rounded-xl bg-[#E6F4ED] text-[#005A38] hover:bg-[#d5eee1] text-xs font-bold transition"
               >
-                Para Transferi (Demo)
+                Para Transferi
               </button>
               <button
                 type="button"
@@ -198,7 +198,7 @@ export const HomeScreen: React.FC = () => {
                 Güncel Harcama & Limit
               </span>
               <span className="text-[10px] font-semibold text-[#667085] bg-slate-100 px-2 py-0.5 rounded-full">
-                Temsili Veri
+                Bonus Kart
               </span>
             </div>
             <p className="text-2xl font-extrabold text-[#112342]">
@@ -223,13 +223,13 @@ export const HomeScreen: React.FC = () => {
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-[#667085]">Net Varlığım</span>
               <span className="text-[10px] font-semibold text-[#008C50] bg-[#E6F4ED] px-2 py-0.5 rounded-full">
-                +4,2% (Demo)
+                +4,2%
               </span>
             </div>
             <p className="text-2xl font-extrabold text-[#112342]">
               {hideBalances ? '•••••• TL' : '58.920,00 TL'}
             </p>
-            <p className="text-xs text-[#667085] mt-1">Vadesiz + Birikim Hedefleri (Temsili)</p>
+            <p className="text-xs text-[#667085] mt-1">Vadesiz + Birikim Hedefleri</p>
             <div className="mt-4 pt-3 border-t border-slate-100">
               <button
                 type="button"
@@ -249,7 +249,7 @@ export const HomeScreen: React.FC = () => {
             <h3 id="durumum-heading" className="text-base font-bold text-[#112342]">
               Durumum
             </h3>
-            <span className="text-xs text-[#667085]">Temsili demo alanları</span>
+            <span className="text-xs text-[#667085]">Kişisel finans özeti</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {lifeModules.map((mod) => {

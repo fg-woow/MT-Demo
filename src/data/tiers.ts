@@ -17,7 +17,7 @@ export const TIERS: Tier[] = [
     benefits: [
       {
         title: 'Temel kişiselleştirilmiş kampanyalar',
-        detail: 'Seçtiğin ilgi alanlarına göre öne çıkan konsept kampanyalara erişim.',
+        detail: 'Seçtiğin ilgi alanlarına göre öne çıkan özel kampanyalara erişim.',
         highlight: true,
       },
       {
@@ -26,7 +26,7 @@ export const TIERS: Tier[] = [
       },
       {
         title: '1 aylık dijital platform abonelik fırsatı',
-        detail: 'Müzik veya video platformlarında 1 aylık demo abonelik avantajı.',
+        detail: 'Müzik veya video platformlarında 1 aylık abonelik avantajı.',
         highlight: true,
       },
       {
@@ -60,7 +60,7 @@ export const TIERS: Tier[] = [
       },
       {
         title: 'Seçili konser bileti fırsatları',
-        detail: 'Popüler etkinlik ve konserlerde öncelikli indirim veya demo kontenjanı.',
+        detail: 'Popüler etkinlik ve konserlerde öncelikli indirim ve kontenjan ayrıcalığı.',
         highlight: true,
       },
       {
@@ -85,12 +85,12 @@ export const TIERS: Tier[] = [
     benefits: [
       {
         title: 'En geniş fırsat seçimi',
-        detail: 'Tüm Yolculuğum konsept kampanyalarına tam ve öncelikli erişim.',
+        detail: 'Tüm Yolculuğum kampanyalarına tam ve öncelikli erişim.',
         highlight: true,
       },
       {
         title: 'Seçili seyahat indirimleri',
-        detail: 'Uçak bileti ve konaklama harcamalarına yönelik özel demo indirim fırsatları.',
+        detail: 'Uçak bileti ve konaklama harcamalarına yönelik özel indirim fırsatları.',
         highlight: true,
       },
       {
@@ -99,7 +99,7 @@ export const TIERS: Tier[] = [
       },
       {
         title: 'Ek bankacılık kolaylıkları',
-        detail: 'Uygun müşteriler için ücretsiz transfer gibi konsept bankacılık kolaylıkları.',
+        detail: 'Uygun müşteriler için ücretsiz transfer gibi ek bankacılık kolaylıkları.',
       },
     ],
   },

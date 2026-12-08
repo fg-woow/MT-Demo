@@ -175,13 +175,13 @@ function createStarterState(mode: 'default_320' | 'fresh_zero'): PersistedState 
       {
         id: 'rew-welcome-coffee',
         userId,
-        title: 'Hoş Geldin Kahve Kuponu (Demo)',
-        subtitle: 'Seçili kafelerde 1 adet örnek indirim kodu',
+        title: 'Hoş Geldin Kahve Kuponu',
+        subtitle: 'Seçili kafelerde 1 adet ücretsiz kahve kodu',
         source: 'Yolculuğum Başlangıç Sürprizi',
         estimatedValueTL: 90,
         status: 'available',
         earnedAt: today,
-        demoCode: 'DEMO-YOLCU-2026',
+        demoCode: 'YOLCU-KAHVE-2026',
         category: 'Restoran & Kafe',
       },
     ],
@@ -451,7 +451,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         setTaskFeedback({
           taskId: 'fatura-ode',
-          taskTitle: `${provider} Fatura Ödemesi (Demo)`,
+          taskTitle: `${provider} Fatura Ödemesi`,
           earnedPoints: allowedPoints,
           newTotalPoints: nextTotal,
           showSurpriseBox: capped,
@@ -536,13 +536,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const newReward: Reward = {
         id: `rew-${campaignId}-${Date.now()}`,
         userId: state.user.id,
-        title: `${camp.title} (Demo)`,
+        title: camp.title,
         subtitle: camp.shortBenefit,
         source: camp.brandExample,
         estimatedValueTL: camp.estimatedValueTL,
         status: 'available',
         earnedAt: today,
-        demoCode: `DEMO-${camp.id.slice(-4).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        demoCode: `YOLCU-${camp.id.slice(-4).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`,
         category: camp.category,
       };
 
@@ -559,7 +559,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         rewards: [newReward, ...prev.rewards],
       }));
 
-      showToast('Kampanya başlatıldı ve demo ödülün Ödüllerim alanına eklendi!');
+      showToast('Kampanya başlatıldı ve ödülün Ödüllerim alanına eklendi!');
       return { ok: true };
     },
     [state.user.currentTier, state.user.id, state.userCampaigns, showToast]
@@ -603,7 +603,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           r.id === rewardId ? { ...r, status: 'used', usedAt: today } : r
         ),
       }));
-      showToast('Demo ödül kullanıldı olarak işaretlendi.');
+      showToast('Ödül kullanıldı olarak işaretlendi.');
     },
     [showToast]
   );
@@ -614,7 +614,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const newReward: Reward = {
         id: `rew-tier-${Date.now()}`,
         userId: state.user.id,
-        title: `${reward.title} (Demo)`,
+        title: reward.title,
         subtitle: reward.subtitle,
         source: 'Seviye Ödül Seçimi',
         estimatedValueTL: reward.estimatedValueTL,
@@ -633,7 +633,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const openSurpriseBox = useCallback(() => {
-    const surpriseTitle = 'Sürpriz Kahve & Atıştırmalık Kuponu (Demo)';
+    const surpriseTitle = 'Sürpriz Kahve & Atıştırmalık Kuponu';
     const today = new Date().toISOString().split('T')[0];
     setState((prev) => ({
       ...prev,
@@ -667,12 +667,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setState(fresh);
         setNavHistory([]);
         setNav({ screen: 'journey' });
-        showToast('Demo başlangıç durumuna (320 puan) sıfırlandı.');
+        showToast('Başlangıç durumuna (320 puan) sıfırlandı.');
       } else {
         setState(fresh);
         setNavHistory([]);
         setNav({ screen: 'home' });
-        showToast('Demo tamamen sıfırlandı.');
+        showToast('Hesap sıfırlandı.');
       }
       setTaskFeedback(null);
       setLevelUpFeedback(null);
