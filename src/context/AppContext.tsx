@@ -237,6 +237,8 @@ interface AppContextValue {
   dismissLevelUpFeedback: () => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  wideMode: boolean;
+  setWideMode: (wide: boolean) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -250,6 +252,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [taskFeedback, setTaskFeedback] = useState<TaskCompletionFeedback | null>(null);
   const [levelUpFeedback, setLevelUpFeedback] = useState<LevelUpFeedback | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [wideMode, setWideMode] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
 
   useEffect(() => {
     try {
@@ -708,6 +713,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         dismissLevelUpFeedback: () => setLevelUpFeedback(null),
         toastMessage,
         showToast,
+        wideMode,
+        setWideMode,
       }}
     >
       {children}

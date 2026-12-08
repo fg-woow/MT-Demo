@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Home,
   Compass,
@@ -46,8 +46,7 @@ export const Layout: React.FC<LayoutProps> = ({
   hideTopBar = false,
   whiteBg = false,
 }) => {
-  const { nav, navigate, goBack, showToast } = useApp();
-  const [wideMode, setWideMode] = useState(false);
+  const { nav, navigate, goBack, showToast, wideMode, setWideMode } = useApp();
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
