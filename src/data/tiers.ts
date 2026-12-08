@@ -123,7 +123,7 @@ export function getTierLabel(tierId: TierId): string {
     case 'diamond':
       return 'Diamond';
     default:
-      return 'Başlangıç';
+      return 'Gold Seviye';
   }
 }
 

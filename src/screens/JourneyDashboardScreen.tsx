@@ -45,7 +45,7 @@ export const JourneyDashboardScreen: React.FC = () => {
       ? 'Platinum Seviye'
       : user.currentTier === 'altin'
       ? 'Gold Seviye'
-      : 'Başlangıç Seviye';
+      : 'Gold Seviye';
 
   const tierCardStyle =
     user.currentTier === 'diamond'

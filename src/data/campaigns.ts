@@ -14,7 +14,7 @@ export const CAMPAIGNS: Campaign[] = [
     standardAdvantage: '50 TL standart kupon',
     specialAdvantage: 'Yolculuğum üyelerine özel 100 TL kupon',
     rewardEarning: 'Kampanya başlatıldığında ödül kuponu Ödüllerim alanına tanımlanır.',
-    eligibility: 'Tüm Yolculuğum katılımcıları (Başlangıç ve üzeri)',
+    eligibility: 'Tüm Yolculuğum katılımcıları (Gold Seviye ve üzeri)',
     validUntil: '2026-12-20',
     terms: [
       'Tek seferde 750 TL ve üzeri market alışverişlerinde geçerlidir.',
@@ -40,7 +40,7 @@ export const CAMPAIGNS: Campaign[] = [
     standardAdvantage: '%5 standart bonus',
     specialAdvantage: 'Yolculuğum üyelerine özel %15 bonus',
     rewardEarning: 'Kampanyayı başlattığında bonus avantajın aktif hale gelir.',
-    eligibility: 'Başlangıç ve üzeri tüm seviyeler',
+    eligibility: 'Gold Seviye ve üzeri tüm seviyeler',
     validUntil: '2026-12-15',
     terms: [
       'Seçili restoran ve online yemek siparişlerinde geçerlidir.',
